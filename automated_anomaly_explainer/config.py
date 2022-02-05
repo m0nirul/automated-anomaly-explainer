@@ -1,11 +1,10 @@
-class Config:
-    ANOMALY_THRESHOLD = 3.0
-    TIME_SERIES_DATABASE = 'default_db'
+import os
 
-    @staticmethod
-    def get_anomaly_threshold() -> float:
-        return Config.ANOMALY_THRESHOLD
-
-    @staticmethod
-    def get_time_series_database() -> str:
-        return Config.TIME_SERIES_DATABASE
+DATABASE_CONFIG = {
+    'type': os.getenv('DATABASE_TYPE', 'influxdb'),
+    'host': os.getenv('DATABASE_HOST', 'localhost'),
+    'port': int(os.getenv('DATABASE_PORT', 8086)),
+    'username': os.getenv('DATABASE_USER', 'admin'),
+    'password': os.getenv('DATABASE_PASSWORD', 'admin'),
+    'database': os.getenv('DATABASE_NAME', 'anomaly_db'),
+}
