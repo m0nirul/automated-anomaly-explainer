@@ -1,10 +1,16 @@
 import os
 
-DATABASE_CONFIG = {
-    'type': os.getenv('DATABASE_TYPE', 'influxdb'),
-    'host': os.getenv('DATABASE_HOST', 'localhost'),
-    'port': int(os.getenv('DATABASE_PORT', 8086)),
-    'username': os.getenv('DATABASE_USER', 'admin'),
-    'password': os.getenv('DATABASE_PASSWORD', 'admin'),
-    'database': os.getenv('DATABASE_NAME', 'anomaly_db'),
-}
+class Config:
+    DATABASE_TYPE = os.getenv('DATABASE_TYPE', 'default')
+    DATABASE_URL = os.getenv('DATABASE_URL', 'http://localhost:8000')
+    ANOMALY_THRESHOLD = float(os.getenv('ANOMALY_THRESHOLD', 2.0))
+    EXPLAINER_MODEL_PATH = os.getenv('EXPLAINER_MODEL_PATH', './models/explainer_model.pkl')
+    
+    @staticmethod
+    def get_config():
+        return {
+            'database_type': Config.DATABASE_TYPE,
+            'database_url': Config.DATABASE_URL,
+            'anomaly_threshold': Config.ANOMALY_THRESHOLD,
+            'explainer_model_path': Config.EXPLAINER_MODEL_PATH
+        }
