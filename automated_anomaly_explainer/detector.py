@@ -1,21 +1,15 @@
 from typing import List
 
 import numpy as np
-from scipy.stats import zscore
+from .config import Config
 
 class AnomalyDetector:
-    def __init__(self, threshold: float = 3.0):
-        self.threshold = threshold
+    def __init__(self, config: Config):
+        self.config = config
 
-    def detect(self, data: List[float]) -> List[bool]:
-        """Detect anomalies in the time-series data.
-
-        Args:
-            data (List[float]): The time-series data.
-
-        Returns:
-            List[bool]: A list of boolean values indicating anomalies.
-        """
-        z_scores = zscore(data)
-        anomalies = np.abs(z_scores) > self.threshold
-        return anomalies.tolist()
+    def detect_anomalies(self, data: List[float]) -> List[bool]:
+        mean = np.mean(data)
+        std_dev = np.std(data)
+        threshold = mean + self.config.anomaly_threshold * std_dev
+        anomalies = [value > threshold for value in data]
+        return anomalies
