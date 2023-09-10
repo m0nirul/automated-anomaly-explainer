@@ -1,36 +1,31 @@
-from abc import ABC, abstractmethod
+import logging
 
-class DatabaseConnection(ABC):
-    @abstractmethod
+from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
+
+class DatabaseConnector:
+    def __init__(self, connection_string):
+        self.engine = create_engine(connection_string)
+        self.logger = logging.getLogger(__name__)
+
     def connect(self):
-        pass
-    
-    @abstractmethod
-    def disconnect(self):
-        pass
-    
-    @abstractmethod
-    def query(self, query: str):
-        pass
-    
-class InfluxDBConnection(DatabaseConnection):
-    def __init__(self, url, token, org, bucket):
-        self.url = url
-        self.token = token
-        self.org = org
-        self.bucket = bucket
-        self.client = None
-    
-    def connect(self):
-        from influxdb_client import InfluxDBClient
-        self.client = InfluxDBClient(url=self.url, token=self.token, org=self.org)
-    
-    def disconnect(self):
-        if self.client:
-            self.client.close()
-    
-    def query(self, query: str):
-        if not self.client:
-            raise Exception("Database not connected")
-        query_api = self.client.query_api()
-        return query_api.query(org=self.org, query=query)
+        try:
+            self.connection = self.engine.connect()
+            self.logger.info('Database connection established.')
+        except SQLAlchemyError as e:
+            self.logger.error(f'Error connecting to the database: {e}')
+            raise
+
+    def execute_query(self, query):
+        try:
+            with self.engine.connect() as connection:
+                result = connection.execute(query)
+                return result.fetchall()
+        except SQLAlchemyError as e:
+            self.logger.error(f'Error executing query: {e}')
+            raise
+
+    def close(self):
+        if self.connection:
+            self.connection.close()
+            self.logger.info('Database connection closed.')
