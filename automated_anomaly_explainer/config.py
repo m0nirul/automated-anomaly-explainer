@@ -1,7 +1,9 @@
 import os
 
+
 class Config:
-    DATABASE_URL = os.getenv('DATABASE_URL', 'http://localhost:8086')
-    DATABASE_TOKEN = os.getenv('DATABASE_TOKEN', 'my-token')
-    DATABASE_ORG = os.getenv('DATABASE_ORG', 'my-org')
-    DATABASE_BUCKET = os.getenv('DATABASE_BUCKET', 'my-bucket')
+    INFLUXDB_HOST = os.getenv('INFLUXDB_HOST', 'localhost')
+    INFLUXDB_PORT = int(os.getenv('INFLUXDB_PORT', 8086))
+    INFLUXDB_USERNAME = os.getenv('INFLUXDB_USERNAME', 'admin')
+    INFLUXDB_PASSWORD = os.getenv('INFLUXDB_PASSWORD', 'admin')
+    INFLUXDB_DATABASE = os.getenv('INFLUXDB_DATABASE', 'anomaly_db')

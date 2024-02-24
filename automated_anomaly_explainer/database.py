@@ -1,31 +1,20 @@
-import logging
+from influxdb import InfluxDBClient
 
-from sqlalchemy import create_engine
-from sqlalchemy.exc import SQLAlchemyError
 
-class DatabaseConnector:
-    def __init__(self, connection_string):
-        self.engine = create_engine(connection_string)
-        self.logger = logging.getLogger(__name__)
+class InfluxDBHandler:
+    def __init__(self, host='localhost', port=8086, username='admin', password='admin', database='anomaly_db'):
+        self.client = InfluxDBClient(host=host, port=port, username=username, password=password, database=database)
 
-    def connect(self):
+    def write_data(self, data):
         try:
-            self.connection = self.engine.connect()
-            self.logger.info('Database connection established.')
-        except SQLAlchemyError as e:
-            self.logger.error(f'Error connecting to the database: {e}')
-            raise
+            self.client.write_points(data)
+            print('Data written to InfluxDB successfully.')
+        except Exception as e:
+            print(f'Error writing data to InfluxDB: {e}')
 
-    def execute_query(self, query):
+    def read_data(self, query):
         try:
-            with self.engine.connect() as connection:
-                result = connection.execute(query)
-                return result.fetchall()
-        except SQLAlchemyError as e:
-            self.logger.error(f'Error executing query: {e}')
-            raise
-
-    def close(self):
-        if self.connection:
-            self.connection.close()
-            self.logger.info('Database connection closed.')
+            result = self.client.query(query)
+            return result
+        except Exception as e:
+            print(f'Error reading data from InfluxDB: {e}')
