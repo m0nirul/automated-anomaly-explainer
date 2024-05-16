@@ -1,15 +1,17 @@
-from typing import List
-
-import numpy as np
-from .config import Config
+from automated_anomaly_explainer.data_loader import DataLoader
 
 class AnomalyDetector:
-    def __init__(self, config: Config):
-        self.config = config
+    def __init__(self, data_loader: DataLoader):
+        self.data_loader = data_loader
 
-    def detect_anomalies(self, data: List[float]) -> List[bool]:
-        mean = np.mean(data)
-        std_dev = np.std(data)
-        threshold = self.config.anomaly_threshold * std_dev
-        anomalies = [(x - mean) / std_dev > threshold for x in data]
+    def detect_anomalies(self) -> List[int]:
+        """Detect anomalies in the time-series data.
+
+        Returns:
+            List[int]: Indices of detected anomalies.
+        """
+        data = self.data_loader.load_data()
+        preprocessed_data = self.data_loader.preprocess_data(data)
+        # Dummy anomaly detection logic
+        anomalies = [i for i in range(len(preprocessed_data)) if i % 10 == 0]
         return anomalies
